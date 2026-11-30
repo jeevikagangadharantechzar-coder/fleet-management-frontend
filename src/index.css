@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   FleetPro – Cinematic dark design system
+   Tokens become Tailwind utilities: bg-surface, text-ink, border-line, etc.
+   ========================================================================== */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces (back → front) */
+  --color-abyss: #070b14; /* page background */
+  --color-deep: #0b1220; /* secondary background, inputs */
+  --color-sidebar: #080e19;
+  --color-surface: #101b2d; /* cards */
+  --color-elevated: #152238; /* hover / raised */
+
+  /* Accents – used selectively */
+  --color-accent: #38bdf8;
+  --color-accent-2: #6366f1;
+
+  /* Status */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* Text */
+  --color-ink: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-faint: #64748b;
+
+  /* Lines */
+  --color-line: rgb(148 163 184 / 0.15);
+  --color-line-strong: rgb(148 163 184 / 0.28);
+
+  /* Chart series (validated for CVD + 3:1 contrast on #101B2D) */
+  --color-series-1: #3987e5;
+  --color-series-2: #d95926;
+  --color-series-3: #199e70;
+  --color-series-4: #c98500;
+
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -24px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 30px 60px -20px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(56 189 248 / 0.08);
+
+  --animate-drift-a: drift-a 26s ease-in-out infinite;
+  --animate-drift-b: drift-b 32s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-grid-pan: grid-pan 60s linear infinite;
+  --animate-floor-scroll: floor-scroll 7s linear infinite;
+
+  /* transform-only keyframes: run on the compositor, no per-frame repaint */
+  @keyframes grid-pan {
+    to { transform: translate3d(56px, 56px, 0); }
+  }
+  @keyframes floor-scroll {
+    to { transform: translate3d(0, 72px, 0); }
+  }
+
+  @keyframes drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(8vw, 6vh, 0) scale(1.15); }
+  }
+  @keyframes drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); }
+    50% { transform: translate3d(-10vw, -4vh, 0) scale(0.95); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-abyss font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: rgb(56 189 248 / 0.3);
+  }
+  /* Thin dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.25) transparent;
+  }
+}
+
+@layer components {
+  /* Static content panel (tables, lists, forms) */
+  .card,
+  .glass-panel {
+    @apply rounded-2xl border border-line bg-surface;
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* Subtle top highlight that gives panels an "edge light" */
+  .edge-light {
+    position: relative;
+  }
+  .edge-light::before {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(56 189 248 / 0.45), transparent);
+    pointer-events: none;
+  }
+
+  .form-input {
+    @apply w-full rounded-xl border border-line bg-deep/80 px-3.5 py-2.5 text-sm text-ink transition-[border-color,box-shadow,background-color]
+      duration-200 placeholder:text-faint hover:border-line-strong focus:border-accent/60 focus:bg-deep
+      focus:shadow-[0_0_0_4px_rgb(56_189_248/0.12),0_0_24px_-6px_rgb(56_189_248/0.45)] focus:outline-none
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .form-input-error {
+    @apply border-danger/60 focus:border-danger/70 focus:shadow-[0_0_0_4px_rgb(239_68_68/0.12)];
+  }
+  select.form-input {
+    @apply cursor-pointer appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  select.form-input option {
+    @apply bg-deep text-ink;
+  }
+
+  .skeleton {
+    @apply rounded-lg;
+    background: linear-gradient(90deg, rgb(148 163 184 / 0.06) 25%, rgb(148 163 184 / 0.14) 50%, rgb(148 163 184 / 0.06) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Technical grid used by the ambient layer */
+.tech-grid {
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 100%);
+}
+
+/* Ambient grid: static mask on the wrapper, moving lines inside it */
+.tech-grid-mask {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 100%);
+}
+.tech-grid-lines {
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Perspective floor: the plane (rotated in AmbientBackground) holds the mask,
+   the grid inside it slides toward the viewer */
+.floor-plane {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 35%, black 70%, transparent 100%);
+  opacity: 0.35;
+}
+.floor-grid {
+  background-image:
+    linear-gradient(rgb(56 189 248 / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(56 189 248 / 0.16) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Respect the OS "reduce motion" setting for CSS animations too */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
