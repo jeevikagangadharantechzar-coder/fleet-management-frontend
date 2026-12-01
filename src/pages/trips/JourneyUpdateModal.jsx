@@ -5,8 +5,9 @@ import Button from '../../components/ui/Button';
 import { FormField, Input, Select } from '../../components/ui/FormField';
 import tripService from '../../services/tripService';
 import { getErrorMessage } from '../../services/api';
+import { getPosition, NO_LOCATION_MSG } from '../../utils/geo';
 
-// Driver-submitted journey update (no continuous GPS): location, note, delay or issue.
+// Driver journey update: location, note, delay or issue. The phone's GPS is attached when allowed.
 const TYPES = [
   { value: 'location', label: 'Location update' },
   { value: 'note', label: 'Trip note' },
@@ -33,14 +34,19 @@ export default function JourneyUpdateModal({ trip, open, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!location.trim() && !message.trim()) {
+    if (!location.trim() && !message.trim() && eventType !== 'location') {
       toast.error('Add a location or a note');
       return;
     }
     setSaving(true);
     try {
-      await tripService.addTripEvent(trip._id, { eventType, location: location.trim(), message: message.trim(), fuelLitres: eventType === 'fuel' && fuelLitres ? Number(fuelLitres) : undefined });
-      toast.success('Journey update sent');
+      const geo = await getPosition();
+      if (!geo && !location.trim() && !message.trim()) {
+        toast.error(NO_LOCATION_MSG);
+        return;
+      }
+      await tripService.addTripEvent(trip._id, { eventType, location: location.trim(), message: message.trim(), fuelLitres: eventType === 'fuel' && fuelLitres ? Number(fuelLitres) : undefined, geo: geo || undefined });
+      toast.success(geo ? 'Journey update sent with your location' : 'Journey update sent (no location)');
       onSaved?.();
       onClose();
     } catch (err) {
@@ -73,7 +79,7 @@ export default function JourneyUpdateModal({ trip, open, onClose, onSaved }) {
         <FormField label="Update type" htmlFor="j-type">
           <Select id="j-type" value={eventType} onChange={(e) => setEventType(e.target.value)} options={TYPES} />
         </FormField>
-        <FormField label="Current location" htmlFor="j-location" hint="Town, highway marker or landmark">
+        <FormField label="Current location" htmlFor="j-location" hint="Optional – your phone's GPS location is attached automatically">
           <Input id="j-location" maxLength={200} value={location} onChange={(e) => setLocation(e.target.value)} />
         </FormField>
         {eventType === 'fuel' && (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Paperclip } from 'lucide-react';
+import { AlertTriangle, Paperclip, ShieldAlert } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import ShardPanel from '../../components/cinematic/ShardPanel';
 import Badge from '../../components/ui/Badge';
@@ -26,7 +26,7 @@ export default function ExpensesPage() {
   const { hasPermission } = useAuth();
   const settings = useSettings();
   const seesAll = hasPermission('expenses.view');
-  const list = useResourceList(expenseService.list, { initialFilters: { status: seesAll ? 'Pending' : '', category: '', from: '', to: '' }, entities: ['expenses', 'trips'] });
+  const list = useResourceList(expenseService.list, { initialFilters: { status: seesAll ? 'Pending' : '', category: '', from: '', to: '', flagged: '' }, entities: ['expenses', 'trips'] });
   const [openId, setOpenId] = useState(null);
   const [params, setParams] = useSearchParams();
 
@@ -46,8 +46,16 @@ export default function ExpensesPage() {
       header: 'Expense',
       render: (e) => (
         <div>
-          <p className="font-medium text-ink">
+          <p className="flex items-center gap-1.5 font-medium text-ink">
             {e.expenseNumber} · {e.category}
+            {seesAll && e.flagCount > 0 && (
+              <span
+                className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${e.flags?.some((f) => f.severity === 'high') ? 'bg-red-500/15 text-red-300' : 'bg-amber-400/15 text-amber-300'}`}
+                title={(e.flags || []).filter((f) => f.severity !== 'low').map((f) => f.message).join('\n')}
+              >
+                <ShieldAlert className="h-3 w-3" /> {e.flagCount}
+              </span>
+            )}
           </p>
           <p className="text-xs text-muted">
             {formatDate(e.expenseDate)} · {e.submittedBy?.name}
@@ -60,10 +68,13 @@ export default function ExpensesPage() {
       key: 'amount',
       header: 'Amount',
       render: (e) => (
-        <span className="flex items-center gap-1.5 font-medium text-ink">
-          {money(e.amount, e.currency)}
-          {e.isHighValue && <AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-label="High value" />}
-        </span>
+        <div>
+          <span className="flex items-center gap-1.5 font-medium text-ink">
+            {money(e.amount, e.currency)}
+            {e.isHighValue && <AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-label="High value" />}
+          </span>
+          {e.originalCurrency && <span className="text-xs text-muted">{money(e.originalAmount, e.originalCurrency)}</span>}
+        </div>
       ),
     },
     {
@@ -117,6 +128,16 @@ export default function ExpensesPage() {
 
       <ShardPanel index={1} delay={0.12} cols={4} rows={1}>
         <div className="flex flex-wrap gap-2">
+          {seesAll && (
+            <button
+              type="button"
+              onClick={() => list.setFilter('flagged', list.filters.flagged ? '' : 'true')}
+              aria-pressed={!!list.filters.flagged}
+              className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs transition-colors ${list.filters.flagged ? 'border-red-400/50 bg-red-500/10 text-red-200' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink'}`}
+            >
+              <ShieldAlert className="h-3.5 w-3.5" /> Red flags only
+            </button>
+          )}
           {Object.entries(EXPENSE_STATUS_META).map(([k, m]) => (
             <button
               key={k}

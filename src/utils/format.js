@@ -1,4 +1,4 @@
-export const CURRENCY = 'INR'; // moves to Company Settings in a later phase
+import { formatMoney } from './currency';
 
 export function formatDate(value, withTime = false) {
   if (!value) return '—';
@@ -17,13 +17,9 @@ export function formatTime(value) {
   return new Date(value).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 }
 
+// Whole amounts in the company currency (dashboards, charts)
 export function formatCurrency(value, { compact = false } = {}) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: CURRENCY,
-    maximumFractionDigits: compact ? 1 : 0,
-    notation: compact ? 'compact' : 'standard',
-  }).format(value || 0);
+  return formatMoney(value || 0, null, compact ? { compact: true } : { decimals: 0 });
 }
 
 export function timeAgo(value) {

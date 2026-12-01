@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { AlertCircle, Clock, RefreshCw } from 'lucide-react';
+import { AlertCircle, Clock } from 'lucide-react';
 import PageHeader from '../../../components/ui/PageHeader';
 import Button from '../../../components/ui/Button';
 import Badge from '../../../components/ui/Badge';
@@ -18,7 +18,7 @@ export const STEP = 0.065; // stagger between fragments assembling
 export const at = (order) => 0.1 + order * STEP;
 
 export function DashboardHeader({ eyebrow, title, subtitle, live }) {
-  const { data, error, refreshing, loading, reload } = live;
+  const { data, error } = live;
   return (
     <ShardPanel index={0} delay={at(0)} tiles={false}>
       <PageHeader
@@ -37,10 +37,6 @@ export function DashboardHeader({ eyebrow, title, subtitle, live }) {
               <StatusDot color={error ? 'red' : 'green'} pulse={!error} />
               {error ? 'Connection issue' : data ? `Live data · ${formatTime(data.generatedAt)}` : 'Connecting…'}
             </motion.span>
-            <Button variant="secondary" size="sm" onClick={reload} disabled={refreshing || loading}>
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
           </div>
         }
       />

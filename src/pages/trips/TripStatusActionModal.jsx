@@ -1,15 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Camera, MapPin } from 'lucide-react';
 import MotionModal from '../../components/cinematic/MotionModal';
 import Button from '../../components/ui/Button';
 import FormField, { Input } from '../../components/ui/FormField';
 import tripService from '../../services/tripService';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../../services/api';
+import useSettings from '../../hooks/useSettings';
+import { getPosition, NO_LOCATION_MSG } from '../../utils/geo';
 
 export default function TripStatusActionModal({ trip, action, isOpen, onClose, onSuccess }) {
   const [loading, setLoading] = useState(false);
   const [odometer, setOdometer] = useState('');
   const [reason, setReason] = useState('');
+  const [photo, setPhoto] = useState(null);
+  const [step, setStep] = useState('');
+  const settings = useSettings();
+  const fraud = settings?.fraudChecks || {};
+
+  useEffect(() => {
+    if (isOpen) {
+      setOdometer('');
+      setReason('');
+      setPhoto(null);
+      setStep('');
+    }
+  }, [isOpen, action]);
 
   if (!isOpen || !trip) return null;
 
@@ -99,14 +115,31 @@ export default function TripStatusActionModal({ trip, action, isOpen, onClose, o
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const needsProof = action === 'start' || action === 'complete';
+    if (needsProof && fraud.requireOdometerPhoto && !photo) {
+      toast.error('Take a photo of the odometer first.');
+      return;
+    }
     setLoading(true);
 
     try {
+      // Phone GPS is recorded with every start / complete (it is part of the trip's route)
+      let geo = null;
+      if (needsProof) {
+        setStep('Getting your location…');
+        geo = await getPosition();
+        setStep('');
+        if (!geo && fraud.requireLocation) {
+          toast.error(NO_LOCATION_MSG);
+          return;
+        }
+        if (!geo) toast(NO_LOCATION_MSG, { icon: '📍' });
+      }
       if (action === 'start') {
-        await tripService.startTrip(trip._id, Number(odometer));
+        await tripService.startTrip(trip._id, Number(odometer), photo, geo);
         toast.success('Trip started successfully');
       } else if (action === 'complete') {
-        await tripService.completeTrip(trip._id, Number(odometer));
+        await tripService.completeTrip(trip._id, Number(odometer), photo, geo);
         toast.success('Trip completed successfully');
       } else if (action === 'pause') {
         await tripService.pauseTrip(trip._id);
@@ -130,6 +163,7 @@ export default function TripStatusActionModal({ trip, action, isOpen, onClose, o
       toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
+      setStep('');
     }
   };
 
@@ -157,6 +191,16 @@ export default function TripStatusActionModal({ trip, action, isOpen, onClose, o
               </p>
             )}
           </FormField>
+        )}
+
+        {details.needOdometer && (
+          <OdometerPhoto photo={photo} onChange={setPhoto} required={fraud.requireOdometerPhoto} />
+        )}
+
+        {details.needOdometer && (
+          <p className="flex items-center gap-1.5 text-xs text-slate-400">
+            <MapPin className="h-3.5 w-3.5" /> {step || 'Your phone location is recorded when you confirm.'}
+          </p>
         )}
 
         {details.needReason && (
@@ -189,3 +233,42 @@ export default function TripStatusActionModal({ trip, action, isOpen, onClose, o
   );
 }
 
+
+/*
+ * Odometer photo. On phones `capture` opens the camera directly (not the gallery),
+ * so an old photo is harder to reuse.
+ */
+function OdometerPhoto({ photo, onChange, required }) {
+  const [preview, setPreview] = useState(null);
+  useEffect(() => {
+    if (!photo) return setPreview(null);
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  return (
+    <FormField label="Odometer photo" htmlFor="odo-photo" required={required} hint="The reading must be readable in the photo">
+      <div className="flex items-center gap-3">
+        {preview ? (
+          <img src={preview} alt="Odometer" className="h-20 w-28 rounded-lg border border-slate-700 object-cover" />
+        ) : (
+          <div className="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-slate-600 text-slate-500">
+            <Camera className="h-6 w-6" />
+          </div>
+        )}
+        <label htmlFor="odo-photo" className="cursor-pointer rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200 hover:border-slate-400">
+          {photo ? 'Retake photo' : 'Take photo'}
+        </label>
+        <input
+          id="odo-photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="sr-only"
+          onChange={(e) => onChange(e.target.files?.[0] || null)}
+        />
+      </div>
+    </FormField>
+  );
+}

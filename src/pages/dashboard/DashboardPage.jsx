@@ -8,7 +8,6 @@ import {
   FileWarning,
   IdCard,
   PieChart as PieIcon,
-  RefreshCw,
   Route,
   TrendingUp,
   Truck,
@@ -107,11 +106,9 @@ export default function DashboardPage() {
   const t = useIntro();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
+  const load = useCallback(async () => {
     setError(null);
     try {
       setData(await dashboardService.overview());
@@ -119,7 +116,6 @@ export default function DashboardPage() {
       setError(getErrorMessage(err, 'Failed to load dashboard data'));
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
@@ -160,10 +156,6 @@ export default function DashboardPage() {
                 <StatusDot color={error ? 'red' : 'green'} pulse={!error} />
                 {error ? 'Connection issue' : data ? `Live data · ${formatTime(data.generatedAt)}` : 'Connecting…'}
               </motion.span>
-              <Button variant="secondary" size="sm" onClick={() => load(true)} disabled={refreshing || loading}>
-                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-                Refresh
-              </Button>
             </div>
           }
         />
@@ -173,7 +165,7 @@ export default function DashboardPage() {
         <GlassPanel bodyClassName="flex flex-col items-center gap-3 p-10 text-center">
           <AlertCircle className="h-8 w-8 text-red-400" />
           <p className="text-sm text-muted">{error}</p>
-          <Button variant="secondary" size="sm" onClick={() => load(true)}>
+          <Button variant="secondary" size="sm" onClick={() => load()}>
             Try again
           </Button>
         </GlassPanel>

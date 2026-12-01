@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import settingsService from '../services/settingsService';
+import { formatMoney, setDefaultCurrency } from '../utils/currency';
 
 /*
  * Company settings (option lists, thresholds) loaded from the API and shared
@@ -18,6 +19,7 @@ function load(force = false) {
       .get()
       .then((s) => {
         cache = s;
+        setDefaultCurrency(s?.company?.currency);
         listeners.forEach((fn) => fn(s));
         return s;
       })
@@ -43,11 +45,6 @@ export default function useSettings() {
 }
 
 // Formats an amount in the company currency.
-export function money(value, currency = cache?.company?.currency || 'INR') {
-  if (value == null || Number.isNaN(Number(value))) return '—';
-  try {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
-  } catch {
-    return `${currency} ${Number(value).toFixed(2)}`;
-  }
+export function money(value, currency = cache?.company?.currency) {
+  return formatMoney(value, currency);
 }

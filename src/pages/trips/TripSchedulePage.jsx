@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, RefreshCw, Truck, UserCheck } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Truck, UserCheck } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import ShardPanel from '../../components/cinematic/ShardPanel';
 import Button from '../../components/ui/Button';
@@ -18,7 +18,7 @@ export default function TripSchedulePage() {
   // Trips starting within the selected local day.
   const fetchDay = useCallback(() => tripService.getTripSchedule({ startDate: startOfDayISO(day), endDate: endOfDayISO(day) }), [day]);
 
-  const { data, loading, refreshing, error, reload } = useLiveData(fetchDay, { entities: ['trips', 'vehicles', 'drivers'], errorMessage: 'Failed to load schedule', key: day });
+  const { data, loading, error, reload } = useLiveData(fetchDay, { entities: ['trips', 'vehicles', 'drivers'], errorMessage: 'Failed to load schedule', key: day });
   const trips = useMemo(() => data || [], [data]);
   const isToday = day === dayKey(new Date());
   const longDate = fromKey(day).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -30,11 +30,6 @@ export default function TripSchedulePage() {
           eyebrow="Trips"
           title="Trip Schedule"
           subtitle="Every trip planned to start on the selected day, with its vehicle and driver."
-          actions={
-            <Button variant="secondary" icon={RefreshCw} onClick={reload} loading={refreshing}>
-              Refresh
-            </Button>
-          }
         />
       </ShardPanel>
 

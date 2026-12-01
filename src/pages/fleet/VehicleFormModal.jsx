@@ -13,7 +13,7 @@ import useSettings from '../../hooks/useSettings';
 import useFormDraft from '../../hooks/useFormDraft';
 import DraftNotice from '../../components/ui/DraftNotice';
 
-const EMPTY = { registrationNumber: '', name: '', type: '', capacity: 4, cargoCapacityKg: 0, currentOdometer: 0, nextServiceKm: '', documents: [] };
+const EMPTY = { registrationNumber: '', name: '', type: '', capacity: 4, cargoCapacityKg: 0, currentOdometer: 0, nextServiceKm: '', fuelEfficiencyKmpl: '', documents: [] };
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 
 // Register (vehicle = null) or edit a vehicle, including its documents.
@@ -44,6 +44,7 @@ export default function VehicleFormModal({ open, vehicle, onClose, onSaved }) {
             ...EMPTY,
             ...vehicle,
             nextServiceKm: vehicle.nextServiceKm ?? '',
+            fuelEfficiencyKmpl: vehicle.fuelEfficiencyKmpl ?? '',
             documents: (vehicle.documents || []).map((d) => ({ documentType: d.documentType, documentNumber: d.documentNumber, expiryDate: day(d.expiryDate) })),
           }
         : { ...EMPTY, type: settings?.vehicleTypes?.[0]?.name || '' },
@@ -86,6 +87,7 @@ export default function VehicleFormModal({ open, vehicle, onClose, onSaved }) {
       capacity: Number(v.capacity) || 1,
       cargoCapacityKg: Number(v.cargoCapacityKg) || 0,
       currentOdometer: Number(v.currentOdometer) || 0,
+      fuelEfficiencyKmpl: v.fuelEfficiencyKmpl === '' || v.fuelEfficiencyKmpl == null ? null : Number(v.fuelEfficiencyKmpl),
       documents: v.documents,
       ...(v.nextServiceKm !== '' && { nextServiceKm: Number(v.nextServiceKm) }),
     };
@@ -153,6 +155,17 @@ export default function VehicleFormModal({ open, vehicle, onClose, onSaved }) {
           </FormField>
           <FormField label="Current odometer (km)" htmlFor="v-odo" error={errors.currentOdometer?.message} hint={isEdit ? 'Cannot be lowered' : undefined}>
             <Input id="v-odo" type="number" min="0" error={errors.currentOdometer} {...register('currentOdometer')} />
+          </FormField>
+          <FormField label="Normal mileage (km per litre)" htmlFor="v-kmpl" error={errors.fuelEfficiencyKmpl?.message} hint="Flags fuel claims far above what a trip's distance needs">
+            <Input
+              id="v-kmpl"
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              error={errors.fuelEfficiencyKmpl}
+              {...register('fuelEfficiencyKmpl', { min: { value: 0, message: 'Cannot be negative' }, max: { value: 100, message: 'Over 100 km/L looks wrong' } })}
+            />
           </FormField>
           <FormField
             label="Next service at (km)"

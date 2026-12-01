@@ -6,7 +6,9 @@ import { FormField, Input, Select } from '../../components/ui/FormField';
 import AttachmentManager, { RECEIPT_ACCEPT, RECEIPT_TYPES } from '../../components/ui/AttachmentManager';
 import tripService from '../../services/tripService';
 import { getErrorMessage } from '../../services/api';
-import useSettings from '../../hooks/useSettings';
+import useSettings, { money } from '../../hooks/useSettings';
+import { currencyName } from '../../utils/currency';
+import { getPosition, NO_LOCATION_MSG } from '../../utils/geo';
 
 /*
  * Record a trip expense with its receipt. Categories, currency, the receipt
@@ -18,6 +20,7 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
   const [loading, setLoading] = useState(false);
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
+  const [billCurrency, setBillCurrency] = useState('');
   const [fuelLitres, setFuelLitres] = useState('');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState([]);
@@ -26,6 +29,7 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
     if (isOpen) {
       setCategory(settings?.expenseCategories?.[0] || '');
       setAmount('');
+      setBillCurrency(settings?.company?.currency || '');
       setFuelLitres('');
       setDescription('');
       setFiles([]);
@@ -34,9 +38,15 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
 
   if (!isOpen || !trip) return null;
   const currency = settings?.company?.currency || '';
+  // Bills may be in the company currency or any currency with a rate in Settings
+  const rates = settings?.exchangeRates || [];
+  const rate = billCurrency && billCurrency !== currency ? rates.find((r) => r.currency === billCurrency)?.rate : null;
+  const converted = rate && Number(amount) > 0 ? Math.round(Number(amount) * rate * 100) / 100 : null;
+  const currencyOptions = [currency, ...rates.map((r) => r.currency)].filter(Boolean).map((c) => ({ value: c, label: `${c} – ${currencyName(c)}` }));
   const maxMb = settings?.expenses?.maxReceiptMb || 5;
   const receiptRequired = settings?.expenses?.receiptRequired;
-  const isFuel = /fuel/i.test(category);
+  const isFuel = /fuel|diesel|petrol|cng/i.test(category);
+  const requireLocation = settings?.fraudChecks?.requireLocation;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,10 +55,21 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
       toast.error('Enter a valid positive amount.');
       return;
     }
+    if (isFuel && !(Number(fuelLitres) > 0)) {
+      toast.error('Enter the litres shown on the fuel bill.');
+      return;
+    }
     setLoading(true);
     try {
-      const res = await tripService.addTripExpense(trip._id, { category, amount: num, description, fuelLitres: isFuel ? fuelLitres : undefined }, files);
+      // Where the phone is when the expense is submitted (compared with the trip route)
+      const geo = await getPosition();
+      if (!geo && requireLocation) {
+        toast.error(NO_LOCATION_MSG);
+        return;
+      }
+      const res = await tripService.addTripExpense(trip._id, { category, amount: num, currency: billCurrency || undefined, description, fuelLitres: isFuel ? fuelLitres : undefined }, files, geo);
       toast.success(`${res.data.expenseNumber} submitted for review`);
+      if (!geo) toast(NO_LOCATION_MSG, { icon: '📍' });
       onSuccess?.();
       onClose();
     } catch (err) {
@@ -86,12 +107,25 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
               options={(settings?.expenseCategories || []).map((c) => ({ value: c, label: c }))}
             />
           </FormField>
-          <FormField label={`Amount ${currency ? `(${currency})` : ''}`} htmlFor="exp-amount" required>
-            <Input id="exp-amount" type="number" inputMode="decimal" step="0.01" min="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <FormField label="Amount (as on the bill)" htmlFor="exp-amount" required>
+            <div className="flex gap-2">
+              <Input id="exp-amount" type="number" inputMode="decimal" step="0.01" min="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              {currencyOptions.length > 1 ? (
+                <Select aria-label="Bill currency" className="w-28 shrink-0" value={billCurrency} onChange={(e) => setBillCurrency(e.target.value)} options={currencyOptions.map((o) => ({ value: o.value, label: o.value }))} />
+              ) : (
+                <span className="flex items-center px-2 text-sm text-muted">{currency}</span>
+              )}
+            </div>
+            {rate && (
+              <p className="mt-1 text-xs text-muted">
+                {converted ? <strong className="text-ink">≈ {money(converted, currency)}</strong> : null}
+                {converted ? ' · ' : ''}1 {billCurrency} = {money(rate, currency)}
+              </p>
+            )}
           </FormField>
         </div>
         {isFuel && (
-          <FormField label="Fuel quantity (litres)" htmlFor="exp-litres" hint="Optional">
+          <FormField label="Fuel quantity (litres)" htmlFor="exp-litres" required hint="As printed on the fuel bill">
             <Input id="exp-litres" type="number" inputMode="decimal" step="0.01" min="0" value={fuelLitres} onChange={(e) => setFuelLitres(e.target.value)} />
           </FormField>
         )}
