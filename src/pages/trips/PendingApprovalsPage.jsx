@@ -10,6 +10,7 @@ import { getErrorMessage } from '../../services/api';
 import { formatDate } from '../../utils/format';
 import TripStatusActionModal from './TripStatusActionModal';
 import useOnDataChanged from '../../hooks/useOnDataChanged';
+import { TripLink } from '../../components/records/RecordViewer';
 
 export default function PendingApprovalsPage() {
   const [rows, setRows] = useState([]);
@@ -60,7 +61,7 @@ export default function PendingApprovalsPage() {
     {
       key: 'tripNumber',
       header: 'Trip ID',
-      render: (t) => <span className="font-semibold text-slate-100">{t.tripNumber}</span>,
+      render: (t) => <TripLink trip={t} className="font-semibold" />,
     },
     {
       key: 'route',

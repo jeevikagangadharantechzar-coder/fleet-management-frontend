@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Paperclip, ShieldAlert } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import ShardPanel from '../../components/cinematic/ShardPanel';
@@ -8,7 +8,6 @@ import Button from '../../components/ui/Button';
 import DataTable from '../../components/ui/DataTable';
 import Pagination from '../../components/ui/Pagination';
 import Toolbar from '../../components/ui/Toolbar';
-import ExpenseModal from './ExpenseModal';
 import { expenseService } from '../../services/fleetService';
 import useResourceList from '../../hooks/useResourceList';
 import useAuth from '../../hooks/useAuth';
@@ -16,6 +15,7 @@ import useSettings, { money } from '../../hooks/useSettings';
 import { EXPENSE_STATUS_META } from '../../utils/constants';
 import { formatDate } from '../../utils/format';
 import DateRangeFilter from '../../components/ui/DateRangeFilter';
+import { ExpenseLink, TripLink } from '../../components/records/RecordViewer';
 
 /*
  * Fuel & Expenses. Users with expenses.view see the whole queue (accountants);
@@ -27,17 +27,14 @@ export default function ExpensesPage() {
   const settings = useSettings();
   const seesAll = hasPermission('expenses.view');
   const list = useResourceList(expenseService.list, { initialFilters: { status: seesAll ? 'Pending' : '', category: '', from: '', to: '', flagged: '' }, entities: ['expenses', 'trips'] });
-  const [openId, setOpenId] = useState(null);
-  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
 
-  // Notification links: /expenses?open=<id>
+  // Older links (/expenses?open=<id>) go straight to the expense page
   useEffect(() => {
     const id = params.get('open');
-    if (id) {
-      setOpenId(id);
-      setParams({}, { replace: true });
-    }
-  }, [params, setParams]);
+    if (id) navigate(`/expenses/${id}`, { replace: true });
+  }, [params, navigate]);
 
   const summary = list.meta?.summary || {};
   const columns = [
@@ -47,7 +44,7 @@ export default function ExpensesPage() {
       render: (e) => (
         <div>
           <p className="flex items-center gap-1.5 font-medium text-ink">
-            {e.expenseNumber} · {e.category}
+            <ExpenseLink expense={e} /> · {e.category}
             {seesAll && e.flagCount > 0 && (
               <span
                 className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${e.flags?.some((f) => f.severity === 'high') ? 'bg-red-500/15 text-red-300' : 'bg-amber-400/15 text-amber-300'}`}
@@ -63,7 +60,7 @@ export default function ExpensesPage() {
         </div>
       ),
     },
-    { key: 'trip', header: 'Trip', render: (e) => (e.trip ? <span className="text-sm text-ink">{e.trip.tripNumber}</span> : '—') },
+    { key: 'trip', header: 'Trip', render: (e) => (e.trip ? <TripLink trip={e.trip} className="text-sm" /> : '—') },
     {
       key: 'amount',
       header: 'Amount',
@@ -109,7 +106,7 @@ export default function ExpensesPage() {
       header: '',
       className: 'text-right',
       render: (e) => (
-        <Button size="sm" variant="secondary" onClick={() => setOpenId(e._id)}>
+        <Button size="sm" variant="secondary" onClick={() => navigate(`/expenses/${e._id}`)}>
           {seesAll && e.status === 'Pending' ? 'Review' : 'Open'}
         </Button>
       ),
@@ -178,7 +175,6 @@ export default function ExpensesPage() {
         </div>
       </ShardPanel>
 
-      <ExpenseModal expenseId={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />
     </>
   );
 }

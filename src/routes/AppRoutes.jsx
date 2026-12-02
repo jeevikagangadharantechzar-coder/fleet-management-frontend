@@ -15,6 +15,8 @@ import {
   PendingApprovalsPage,
   DriverCockpitPage,
   TripSchedulePage,
+  TripDetailPage,
+  ExpenseDetailPage,
   NotificationsPage,
   RolesPage,
   VehiclesPage,
@@ -58,6 +60,7 @@ export default function AppRoutes() {
           {/* Finance & intelligence */}
           <Route element={<ProtectedRoute permissions={['expenses.view', 'expenses.submit']} />}>
             <Route path="/expenses" element={<ExpensesPage />} />
+            <Route path="/expenses/:id" element={<ExpenseDetailPage />} />
           </Route>
           <Route element={<ProtectedRoute permissions={['reports.view']} />}>
             <Route path="/reports" element={<ReportsPage />} />
@@ -92,6 +95,11 @@ export default function AppRoutes() {
 
           <Route element={<ProtectedRoute permissions={['trips.viewOwn']} />}>
             <Route path="/trips/driver" element={<DriverCockpitPage />} />
+          </Route>
+
+          {/* Full trip page. Drivers may open their own trips; the API enforces that. */}
+          <Route element={<ProtectedRoute permissions={['trips.view', 'trips.viewAll', 'trips.viewOwn']} />}>
+            <Route path="/trips/:id" element={<TripDetailPage />} />
           </Route>
         </Route>
       </Route>

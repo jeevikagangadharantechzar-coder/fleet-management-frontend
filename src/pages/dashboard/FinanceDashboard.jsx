@@ -55,7 +55,7 @@ export default function FinanceDashboard() {
               <motion.ul variants={staggerContainer} custom={{ stagger: 0.05 }} initial="hidden" animate="show" className="divide-y divide-line">
                 {d.queue.map((e) => (
                   <motion.li key={e._id} variants={tableRowEnter}>
-                    <Link to={`/expenses?open=${e._id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-white/[0.02]">
+                    <Link to={`/expenses/${e._id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-white/[0.02]">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink">
                           {e.expenseNumber} · {e.category}

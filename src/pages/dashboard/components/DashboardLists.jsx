@@ -4,6 +4,7 @@ import Badge from '../../../components/ui/Badge';
 import { staggerContainer, tableRowEnter } from '../../../utils/motion';
 import { tripStatusMeta } from '../../../utils/constants';
 import { daysUntil, formatDate, humanize, placeText, timeAgo } from '../../../utils/format';
+import { TripLink } from '../../../components/records/RecordViewer';
 
 export function EmptyState({ icon: Icon, title, text }) {
   return (
@@ -47,7 +48,7 @@ export function RecentTripsTable({ trips = [] }) {
             const meta = tripStatusMeta(t.status);
             return (
               <motion.tr key={t._id} variants={tableRowEnter} className="border-b border-line/60 transition-colors last:border-0 hover:bg-white/[0.03]">
-                <td className="px-5 py-3 font-medium whitespace-nowrap text-ink">{t.tripNumber || '—'}</td>
+                <td className="px-5 py-3 font-medium whitespace-nowrap text-ink"><TripLink trip={t} /></td>
                 <td className="px-5 py-3 text-slate-300">
                   <span className="flex max-w-[240px] items-center gap-1.5 truncate">
                     {placeText(t.pickupLocation)} <ArrowRight className="h-3 w-3 shrink-0 text-faint" /> {placeText(t.destination)}

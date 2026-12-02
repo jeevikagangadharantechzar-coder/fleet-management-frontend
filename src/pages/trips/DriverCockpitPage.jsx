@@ -17,6 +17,7 @@ import { formatDate } from '../../utils/format';
 import TripStatusActionModal from './TripStatusActionModal';
 import TripExpenseModal from './TripExpenseModal';
 import JourneyUpdateModal from './JourneyUpdateModal';
+import { TripLink } from '../../components/records/RecordViewer';
 
 /*
  * Driver cockpit (mobile-first). Only the driver's OWN trips (the API enforces it).
@@ -171,7 +172,7 @@ export default function DriverCockpitPage() {
                   <li key={t._id} className="flex items-start justify-between gap-3 px-5 py-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">
-                        <span className="text-accent">{t.tripNumber}</span> · {t.pickupLocation} → {t.destination}
+                        <TripLink trip={t} /> · {t.pickupLocation} → {t.destination}
                       </p>
                       <p className="text-xs text-faint">
                         {formatDate(t.actualEndTime || t.scheduledStartTime, true)}
@@ -210,7 +211,7 @@ function TripFacts({ trip, compact = false }) {
     <div className="space-y-2 text-sm">
       {compact && (
         <p className="font-medium text-ink">
-          <span className="text-accent">{trip.tripNumber}</span> · {trip.tripTitle}
+          <TripLink trip={trip} /> · {trip.tripTitle}
         </p>
       )}
       <p className="flex items-start gap-2 text-ink">

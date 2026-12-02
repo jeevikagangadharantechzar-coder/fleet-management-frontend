@@ -30,11 +30,11 @@ import { formatDate } from '../../utils/format';
 import TripFormModal from './TripFormModal';
 import TripAssignModal from './TripAssignModal';
 import TripStatusActionModal from './TripStatusActionModal';
-import TripDetailsModal from './TripDetailsModal';
 import TripExpenseModal from './TripExpenseModal';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useOnDataChanged from '../../hooks/useOnDataChanged';
 import DateRangeFilter from '../../components/ui/DateRangeFilter';
+import { TripLink } from '../../components/records/RecordViewer';
 
 export default function TripsPage() {
   const { user } = useAuth();
@@ -53,7 +53,6 @@ export default function TripsPage() {
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState(null);
   const [assignModalTrip, setAssignModalTrip] = useState(null);
-  const [detailsTrip, setDetailsTrip] = useState(null);
   const [expenseTrip, setExpenseTrip] = useState(null);
   const [statusModal, setStatusModal] = useState({ trip: null, action: null, isOpen: false });
 
@@ -94,17 +93,13 @@ export default function TripsPage() {
   const canCancel = user?.role === 'super_admin' || user?.permissions?.includes('trips.cancel');
   const canExpense = user?.role === 'super_admin' || user?.permissions?.includes('expenses.submit');
 
-  // Notification links open a trip directly: /trips?open=<id>
-  const [searchParams, setSearchParams] = useSearchParams();
+  // Notification links (/trips?open=<id>) go straight to the trip page
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   useEffect(() => {
     const openId = searchParams.get('open');
-    if (!openId) return;
-    tripService
-      .getTripById(openId)
-      .then(setDetailsTrip)
-      .catch((err) => toast.error(getErrorMessage(err)))
-      .finally(() => setSearchParams({}, { replace: true }));
-  }, [searchParams, setSearchParams]);
+    if (openId) navigate(`/trips/${openId}`, { replace: true });
+  }, [searchParams, navigate]);
 
   const handleReview = async (trip) => {
     try {
@@ -148,7 +143,7 @@ export default function TripsPage() {
       header: 'Trip ID',
       render: (t) => (
         <div>
-          <span className="font-semibold whitespace-nowrap text-slate-100">{t.tripNumber}</span>
+          <TripLink trip={t} className="font-semibold whitespace-nowrap" />
           {t.tripTitle && <div className="text-xs text-slate-400 mt-0.5">{t.tripTitle}</div>}
         </div>
       ),
@@ -236,7 +231,7 @@ export default function TripsPage() {
                 {next.label}
               </Button>
             )}
-            <IconButton icon={Eye} title="View details" onClick={() => setDetailsTrip(t)} />
+            <IconButton icon={Eye} title="Open trip page" onClick={() => navigate(`/trips/${t._id}`)} />
             {/* Placeholder keeps alignment on rows with no extra actions */}
             {menu.some(Boolean) ? <ActionMenu items={menu} label={`More actions for ${t.tripNumber}`} /> : <span className="w-8" aria-hidden="true" />}
           </div>
@@ -360,13 +355,6 @@ export default function TripsPage() {
         isOpen={Boolean(assignModalTrip)}
         onClose={() => setAssignModalTrip(null)}
         onSuccess={fetchTrips}
-      />
-
-      {/* Detailed Dossier Modal */}
-      <TripDetailsModal
-        trip={detailsTrip}
-        isOpen={Boolean(detailsTrip)}
-        onClose={() => setDetailsTrip(null)}
       />
 
       {/* Record Expense Modal */}

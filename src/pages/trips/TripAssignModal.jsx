@@ -73,6 +73,8 @@ export default function TripAssignModal({ trip, isOpen, onClose, onSuccess }) {
 
   // Licence class the selected vehicle requires (from its type in Settings)
   const needs = vehicles.find((v) => v._id === vehicleId)?.requiredLicenceClass || '';
+  // Only drivers who hold that licence are offered (free, valid licence and active app account come from the server)
+  const driverOptions = drivers.filter((d) => !needs || (d.licenseClass || []).includes(needs));
 
   return (
     <MotionModal
@@ -111,16 +113,16 @@ export default function TripAssignModal({ trip, isOpen, onClose, onSuccess }) {
             <FormField
               label="Assigned Driver"
               required
-              hint={needs ? `Only drivers holding a ${needs} licence can take this vehicle` : 'Only free drivers with a valid licence are listed'}
+              hint={needs ? `Showing drivers with a ${needs} licence (${driverOptions.length} free)` : 'Only free drivers with a valid licence and app account are listed'}
             >
               <Select
                 value={driverId}
                 onChange={(e) => setDriverId(e.target.value)}
                 required
               >
-                <option value="">Select an available driver</option>
-                {drivers.map((d) => {
-                  const holds = !needs || (d.licenseClass || []).includes(needs);
+                <option value="">{needs && !driverOptions.length ? `No free driver holds a ${needs} licence` : 'Select an available driver'}</option>
+                {driverOptions.map((d) => {
+                  const holds = true; // only qualified drivers are listed
                   return (
                     <option key={d._id} value={d._id} disabled={!holds}>
                       {d.fullName || d.user?.name || 'Driver'} — {(d.licenseClass || []).join('/') || 'no class'} · {d.licenseNumber} (Exp: {new Date(d.licenseExpiryDate || d.licenseExpiry).toLocaleDateString()})

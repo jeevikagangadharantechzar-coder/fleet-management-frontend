@@ -10,6 +10,7 @@ import tripService from '../../services/tripService';
 import { tripStatusMeta } from '../../utils/constants';
 import { formatTime } from '../../utils/format';
 import { dayKey, endOfDayISO, fromKey, shiftDay, startOfDayISO } from '../../utils/dates';
+import { TripLink } from '../../components/records/RecordViewer';
 
 
 export default function TripSchedulePage() {
@@ -79,7 +80,7 @@ export default function TripSchedulePage() {
                       </div>
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-ink">{trip.tripNumber}</span>
+                          <TripLink trip={trip} className="font-semibold" />
                           <Badge variant={meta.badge}>{meta.label}</Badge>
                         </div>
                         {trip.tripTitle && <p className="text-sm text-ink/90">{trip.tripTitle}</p>}

@@ -11,6 +11,7 @@ import { EmptyState } from './DashboardLists';
 import { staggerContainer, tableRowEnter, SHARD_LAND } from '../../../utils/motion';
 import { tripStatusMeta } from '../../../utils/constants';
 import { formatDate, formatTime } from '../../../utils/format';
+import { TripLink } from '../../../components/records/RecordViewer';
 
 // Shared building blocks for the per-area dashboards, matching the overview's look.
 
@@ -81,7 +82,7 @@ export function TripList({ trips = [], emptyTitle, emptyText, showDriver = true 
           <motion.li key={t._id} variants={tableRowEnter} className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.02]">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink">
-                <span className="text-accent">{t.tripNumber}</span> · {t.tripTitle}
+                <TripLink trip={t} /> · {t.tripTitle}
               </p>
               <p className="mt-0.5 truncate text-xs text-muted">
                 {t.pickupLocation} → {t.destination}

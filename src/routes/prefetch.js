@@ -44,6 +44,8 @@ export const CreateTripPage = lazyWithPreload(() => import('../pages/trips/Creat
 export const PendingApprovalsPage = lazyWithPreload(() => import('../pages/trips/PendingApprovalsPage'));
 export const DriverCockpitPage = lazyWithPreload(() => import('../pages/trips/DriverCockpitPage'));
 export const TripSchedulePage = lazyWithPreload(() => import('../pages/trips/TripSchedulePage'));
+export const TripDetailPage = lazyWithPreload(() => import('../pages/trips/TripDetailPage'));
+export const ExpenseDetailPage = lazyWithPreload(() => import('../pages/expenses/ExpenseDetailPage'));
 export const NotificationsPage = lazyWithPreload(() => import('../pages/notifications/NotificationsPage'));
 
 // Download page chunks in the background (called from the login page and the layout).
@@ -55,6 +57,8 @@ export function prefetchPages() {
   PendingApprovalsPage.preload();
   DriverCockpitPage.preload();
   TripSchedulePage.preload();
+  TripDetailPage.preload();
+  ExpenseDetailPage.preload();
   NotificationsPage.preload();
   RolesPage.preload();
   [VehiclesPage, DriversPage, ExpensesPage, MaintenancePage, ReportsPage, SettingsPage, AuditLogPage].forEach((p) => p.preload());

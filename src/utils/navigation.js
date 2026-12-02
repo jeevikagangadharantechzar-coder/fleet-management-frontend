@@ -84,6 +84,8 @@ export function getNavForUser(user) {
 
 // Title shown in the top bar for the current route (longest matching path wins).
 export function getRouteTitle(pathname) {
+  if (/^\/trips\/[a-f0-9]{24}$/i.test(pathname)) return 'Trip details';
+  if (/^\/expenses\/[a-f0-9]{24}$/i.test(pathname)) return 'Expense details';
   const all = [...NAV_SECTIONS.flatMap((s) => s.items), ...EXTRA_TITLES].sort((a, b) => b.path.length - a.path.length);
   const match = all.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`));
   return match ? match.label : 'FleetPro';
