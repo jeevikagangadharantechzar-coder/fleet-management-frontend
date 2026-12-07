@@ -38,8 +38,10 @@ export default function TripExpenseModal({ trip, isOpen, onClose, onSuccess }) {
 
   if (!isOpen || !trip) return null;
   const currency = settings?.company?.currency || '';
-  // Bills may be in the company currency or any currency with a rate in Settings
-  const rates = settings?.exchangeRates || [];
+  // Bills may be in the company currency or any currency with a rate in Settings.
+  // Exchange rates are not used for now: bills are always in the company currency.
+  // const rates = settings?.exchangeRates || [];
+  const rates = [];
   const rate = billCurrency && billCurrency !== currency ? rates.find((r) => r.currency === billCurrency)?.rate : null;
   const converted = rate && Number(amount) > 0 ? Math.round(Number(amount) * rate * 100) / 100 : null;
   const currencyOptions = [currency, ...rates.map((r) => r.currency)].filter(Boolean).map((c) => ({ value: c, label: `${c} – ${currencyName(c)}` }));

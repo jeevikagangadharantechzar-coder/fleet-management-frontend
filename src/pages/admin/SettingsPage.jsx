@@ -59,7 +59,8 @@ export default function SettingsPage() {
         expenses: { ...s.expenses, highValueThreshold: Number(s.expenses.highValueThreshold), maxReceiptMb: Number(s.expenses.maxReceiptMb) },
         maintenance: { serviceIntervalKm: Number(s.maintenance.serviceIntervalKm), serviceDueWarningKm: Number(s.maintenance.serviceDueWarningKm) },
         alertWindows: s.alertWindows.map(Number),
-        exchangeRates: s.exchangeRates.filter((r) => r.currency).map((r) => ({ currency: r.currency, rate: Number(r.rate) })),
+        // Exchange rates are not used for now (section hidden below) – saved rates are left untouched.
+        // exchangeRates: s.exchangeRates.filter((r) => r.currency).map((r) => ({ currency: r.currency, rate: Number(r.rate) })),
         fraudChecks: {
           ...s.fraudChecks,
           fuelPricePerLitre: Number(s.fraudChecks.fuelPricePerLitre) || 0,
@@ -102,14 +103,11 @@ export default function SettingsPage() {
               <Input id={`c-${k}`} value={s.company[k] || ''} maxLength={120} onChange={(e) => set(`company.${k}`, e.target.value)} />
             </FormField>
           ))}
-          <FormField label="Currency" htmlFor="c-currency" hint="New expenses use this. Existing expenses keep the currency they were recorded in. Changing it clears the exchange rates.">
+          <FormField label="Currency" htmlFor="c-currency" hint="New expenses use this. Existing expenses keep the currency they were recorded in.">
             <Select
               id="c-currency"
               value={s.company.currency || 'INR'}
-              onChange={(e) => {
-                const code = e.target.value;
-                setS((prev) => ({ ...prev, company: { ...prev.company, currency: code }, exchangeRates: code === prev.company.currency ? prev.exchangeRates : [] }));
-              }}
+              onChange={(e) => set('company.currency', e.target.value)}
               options={isCurrency(s.company.currency) || !s.company.currency ? CURRENCY_OPTIONS : [{ value: s.company.currency, label: `${s.company.currency} (not recognised)` }, ...CURRENCY_OPTIONS]}
             />
           </FormField>
@@ -138,7 +136,9 @@ export default function SettingsPage() {
           <ListEditor label="Expiry alert windows (days before)" values={s.alertWindows.map(String)} onChange={(v) => set('alertWindows', v)} type="number" />
         </GlassPanel>
 
-        <ExchangeRates s={s} setS={setS} canEdit={canEdit} />
+        {/* Exchange rates – not needed for now. Uncomment to bring the section back
+            (also uncomment `exchangeRates` in save() and `rates` in trips/TripExpenseModal.jsx).
+        <ExchangeRates s={s} setS={setS} canEdit={canEdit} /> */}
 
         <GlassPanel title="Fraud checks" subtitle="Red flags shown to reviewers. They never block a claim on their own." bodyClassName="space-y-4 p-5">
           <Checkbox checked={s.fraudChecks.requireOdometerPhoto} onChange={(v) => set('fraudChecks.requireOdometerPhoto', v)} label="Odometer photo required to start and complete a trip" />

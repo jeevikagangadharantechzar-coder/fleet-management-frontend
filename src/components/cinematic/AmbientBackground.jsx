@@ -3,6 +3,8 @@ import usePointerParallax from '../../hooks/usePointerParallax';
 import { EASE_OUT } from '../../utils/motion';
 import HeroSculpture from './HeroSculpture';
 
+
+
 /*
  * Layer 1 – ambient background, built from depth layers that move at
  * different rates with the pointer (parallax):
