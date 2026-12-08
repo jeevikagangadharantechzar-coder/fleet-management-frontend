@@ -31,7 +31,7 @@ export default function AnimatedChartPanel({ revealAt = 0, height = 260, childre
           {loading && <div className="skeleton h-full w-full" />}
           {show && (
             <>
-              <motion.div className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+              <motion.div className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: EASE_OUT }}>
                 {children}
               </motion.div>
               {!reduce && (

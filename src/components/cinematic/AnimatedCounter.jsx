@@ -3,7 +3,7 @@ import { animate, useReducedMotion } from 'motion/react';
 
 // Counts from the previous value to `value` with an ease-out curve.
 // Writes straight to the DOM node, so it doesn't re-render React on every frame.
-export default function AnimatedCounter({ value = 0, duration = 1.6, delay = 0, format, className = '' }) {
+export default function AnimatedCounter({ value = 0, duration = 0.6, delay = 0, format, className = '' }) {
   const ref = useRef(null);
   const from = useRef(0);
   const reduce = useReducedMotion();

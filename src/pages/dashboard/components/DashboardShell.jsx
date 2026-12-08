@@ -8,15 +8,15 @@ import GlassPanel from '../../../components/cinematic/GlassPanel';
 import StatusDot from '../../../components/cinematic/StatusDot';
 import AnimatedMetricCard from '../../../components/cinematic/AnimatedMetricCard';
 import { EmptyState } from './DashboardLists';
-import { staggerContainer, tableRowEnter, SHARD_LAND } from '../../../utils/motion';
+import { staggerContainer, tableRowEnter, PANEL_LAND } from '../../../utils/motion';
 import { tripStatusMeta } from '../../../utils/constants';
 import { formatDate, formatTime } from '../../../utils/format';
 import { TripLink } from '../../../components/records/RecordViewer';
 
 // Shared building blocks for the per-area dashboards, matching the overview's look.
 
-export const STEP = 0.065; // stagger between fragments assembling
-export const at = (order) => 0.1 + order * STEP;
+export const STEP = 0.03; // stagger between fragments assembling
+export const at = (order) => 0.05 + order * STEP;
 
 export function DashboardHeader({ eyebrow, title, subtitle, live }) {
   const { data, error } = live;
@@ -64,7 +64,7 @@ export function KpiRow({ cards, loading, className = 'grid grid-cols-2 gap-3 sm:
     <div className={className}>
       {cards.map((k, i) => (
         <ShardPanel key={k.label} index={i + 1} delay={at(i + 1)} cols={2} rows={2}>
-          <AnimatedMetricCard {...k} index={i} loading={loading} countDelay={at(i + 1) + SHARD_LAND} />
+          <AnimatedMetricCard {...k} index={i} loading={loading} countDelay={at(i + 1) + PANEL_LAND} />
         </ShardPanel>
       ))}
     </div>

@@ -35,7 +35,7 @@ export default function MonthlyExpensesChart({ data = [] }) {
             content={<ChartTooltip labelFormatter={monthFull} valueFormatter={(v) => formatCurrency(v)} />}
             cursor={{ fill: 'rgba(148,163,184,0.06)' }}
           />
-          <Bar dataKey="total" name="Approved" fill="url(#fill-expense)" radius={[4, 4, 0, 0]} maxBarSize={36} animationDuration={1300} animationEasing="ease-out" />
+          <Bar dataKey="total" name="Approved" fill="url(#fill-expense)" radius={[4, 4, 0, 0]} maxBarSize={36} animationDuration={500} animationEasing="ease-out" />
         </BarChart>
       </ResponsiveContainer>
       {empty && (

@@ -57,7 +57,7 @@ export default function TripActivityChart({ data = [] }) {
               fill={`url(#fill-${s.key})`}
               dot={false}
               activeDot={{ r: 5, stroke: '#101b2d', strokeWidth: 2 }}
-              animationDuration={1600} animationEasing="ease-in-out"
+              animationDuration={500} animationEasing="ease-in-out"
             />
           ))}
         </AreaChart>

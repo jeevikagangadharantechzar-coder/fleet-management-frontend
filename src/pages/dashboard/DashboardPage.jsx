@@ -30,7 +30,7 @@ import { getErrorMessage } from '../../services/api';
 import useAuth from '../../hooks/useAuth';
 import useIntro from '../../hooks/useIntro';
 import { formatCurrency, formatTime } from '../../utils/format';
-import { SHARD_LAND } from '../../utils/motion';
+import { PANEL_LAND } from '../../utils/motion';
 import useOnDataChanged from '../../hooks/useOnDataChanged';
 
 function buildKpis(k) {
@@ -97,9 +97,9 @@ const EMPTY_KPIS = buildKpis({
 });
 
 // Time between consecutive fragments in the assemble sequence.
-const STEP = 0.065;
+const STEP = 0.03;
 // How long a fragment takes to lock in before its content is visible.
-const LAND = SHARD_LAND;
+const LAND = PANEL_LAND;
 
 export default function DashboardPage() {
   const { user } = useAuth();

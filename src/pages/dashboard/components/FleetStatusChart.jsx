@@ -60,7 +60,7 @@ export default function FleetStatusChart({ data = [] }) {
                 strokeWidth={2}
                 startAngle={90}
                 endAngle={-270}
-                animationDuration={1400}
+                animationDuration={500}
                 animationEasing="ease-out"
               >
                 {slices
