@@ -204,7 +204,7 @@ export default function LoginPage() {
                 </Button>
               </form>
 
-              {import.meta.env.DEV && (
+        {(import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === "true") && (
                 <div className="mt-8 border-t border-line pt-5">
                   <p className="mb-3 text-[10px] font-semibold tracking-[0.18em] text-faint uppercase">Demo accounts · development only</p>
                   <div className="flex flex-wrap gap-1.5">
